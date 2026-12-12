@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PatiDostu Veteriner</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">PatiDostu Veteriner</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Klinikler" asp-action="Index">Klinikler</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlar</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="AsiKayitlari" asp-action="Index">Aşı Kayıtları</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Randevular" asp-action="Index">Randevular</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Raporlar" asp-action="Index">Raporlar (API)</a>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Hesap" asp-action="Profil">
+                                    @User.Identity.Name
+                                    @if (User.IsInRole("Admin")) { <span class="badge bg-warning text-dark ms-1">Admin</span> }
+                                    else if (User.IsInRole("Veteriner")) { <span class="badge bg-info text-dark ms-1">Veteriner</span> }
+                                    else { <span class="badge bg-light text-dark ms-1">Üye</span> }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-light btn-sm ms-2 mt-1">Çıkış</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-light btn-sm ms-2 mt-1" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container flex-grow-1 pb-4">
+        @if (TempData["Mesaj"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["Mesaj"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["Hata"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="bg-white border-top py-3 mt-auto">
+        <div class="container text-muted small d-flex justify-content-between">
+            <span>Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <span>Web Programlama Projesi - B241210105</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

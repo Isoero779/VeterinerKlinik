@@ -1,0 +1,76 @@
+﻿@model IEnumerable<VeterinerKlinik.Models.Hizmet>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-white border shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-6 fw-bold text-primary">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</h1>
+            <p class="lead text-muted mb-3">
+                Evcil hayvanlarınızın muayene ve aşı geçmişini takip edin, uzman veteriner hekimlerimizden kolayca randevu alın.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Randevular" asp-action="Create" class="btn btn-primary">Yeni Randevu Al</a>
+                    <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-primary">Evcil Hayvanlarım</a>
+                }
+                else
+                {
+                    <a asp-controller="Hesap" asp-action="Giris" class="btn btn-primary">Giriş Yap</a>
+                    <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-primary">Hemen Üye Ol</a>
+                }
+                <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-secondary">Hekimlerimiz</a>
+            </div>
+        </div>
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="row g-2 text-center">
+                <div class="col-6">
+                    <div class="p-3 bg-light rounded border">
+                        <div class="fs-3 fw-bold text-primary">@ViewBag.KlinikSayisi</div>
+                        <div class="small text-muted">Klinik</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 bg-light rounded border">
+                        <div class="fs-3 fw-bold text-success">@ViewBag.VeterinerSayisi</div>
+                        <div class="small text-muted">Veteriner Hekim</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 bg-light rounded border">
+                        <div class="fs-3 fw-bold text-info">@ViewBag.HizmetSayisi</div>
+                        <div class="small text-muted">Hizmet Türü</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 bg-light rounded border">
+                        <div class="fs-3 fw-bold text-warning">@ViewBag.RandevuSayisi</div>
+                        <div class="small text-muted">Randevu</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Sunduğumuz Hizmetler</h4>
+<div class="row g-3 mb-4">
+    @foreach (var h in Model)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">@h.Ad</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">@h.Klinik?.Ad</h6>
+                    <p class="card-text small">@h.Aciklama</p>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                    <span class="badge bg-secondary">@h.SureDakika dk</span>
+                    <strong class="text-success">@h.Ucret.ToString("N2") TL</strong>
+                </div>
+            </div>
+        </div>
+    }
+</div>

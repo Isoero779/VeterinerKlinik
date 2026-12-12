@@ -1,0 +1,31 @@
+@model VeterinerKlinik.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Profilim";
+    var roller = ViewBag.Roller as IList<string> ?? new List<string>();
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Hesap Bilgileri ve MCP Erişim Anahtarı</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Ad Soyad</dt>
+            <dd class="col-sm-9">@Model.AdSoyad</dd>
+
+            <dt class="col-sm-3">E-posta</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+
+            <dt class="col-sm-3">Roller</dt>
+            <dd class="col-sm-9">@string.Join(", ", roller)</dd>
+
+            <dt class="col-sm-3">MCP / API Anahtarı</dt>
+            <dd class="col-sm-9">
+                <code>@Model.ApiAnahtari</code>
+                <div class="text-muted small mt-1">
+                    MCP Inspector veya HTTP istemcilerinde <code>/mcp</code> ucuna bağlanırken <code>X-Api-Key</code> başlığında bu anahtarı kullanabilirsiniz.
+                </div>
+            </dd>
+        </dl>
+    </div>
+</div>
