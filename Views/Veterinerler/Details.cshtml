@@ -1,0 +1,100 @@
+@model VeterinerKlinik.Models.Veteriner
+@{
+    ViewData["Title"] = "Veteriner Detayı";
+    string GunAdi(DayOfWeek g) => g switch
+    {
+        DayOfWeek.Monday => "Pazartesi",
+        DayOfWeek.Tuesday => "Salı",
+        DayOfWeek.Wednesday => "Çarşamba",
+        DayOfWeek.Thursday => "Perşembe",
+        DayOfWeek.Friday => "Cuma",
+        DayOfWeek.Saturday => "Cumartesi",
+        _ => "Pazar"
+    };
+}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">@Model.AdSoyad</h4>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
+    </div>
+    <div class="card-body">
+        <p><strong>Uzmanlık Alanı:</strong> @Model.UzmanlikAlani</p>
+        <p><strong>Klinik:</strong> @Model.Klinik?.Ad</p>
+        <p><strong>Telefon:</strong> @Model.Telefon</p>
+        <p class="mb-0">
+            <strong>Verebildiği Hizmetler:</strong>
+            @foreach (var vh in Model.VeterinerHizmetler)
+            {
+                <span class="badge bg-primary me-1">@vh.Hizmet?.Ad</span>
+            }
+        </p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-light fw-bold">Haftalık Müsaitlik Saatleri</div>
+    <div class="card-body">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Gün</th>
+                    <th>Başlangıç</th>
+                    <th>Bitiş</th>
+                    @if (User.IsInRole("Admin")) { <th class="text-end">İşlem</th> }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Musaitlikler)
+                {
+                    <tr>
+                        <td>@GunAdi(m.Gun)</td>
+                        <td>@m.BaslangicSaati.ToString(@"hh\:mm")</td>
+                        <td>@m.BitisSaati.ToString(@"hh\:mm")</td>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <td class="text-end">
+                                <form asp-action="MusaitlikSil" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@m.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <hr />
+            <h6 class="fw-bold">Yeni Müsaitlik Ekle</h6>
+            <form asp-action="MusaitlikEkle" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="veterinerId" value="@Model.Id" />
+                <div class="col-md-4">
+                    <label class="form-label small">Gün</label>
+                    <select name="gun" class="form-select">
+                        <option value="1">Pazartesi</option>
+                        <option value="2">Salı</option>
+                        <option value="3">Çarşamba</option>
+                        <option value="4">Perşembe</option>
+                        <option value="5">Cuma</option>
+                        <option value="6">Cumartesi</option>
+                        <option value="0">Pazar</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Başlangıç</label>
+                    <input type="time" name="baslangicSaati" value="09:00" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Bitiş</label>
+                    <input type="time" name="bitisSaati" value="17:00" class="form-control" required />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100">Ekle</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>

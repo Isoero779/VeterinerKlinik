@@ -1,0 +1,50 @@
+@model VeterinerKlinik.Models.Klinik
+@{
+    ViewData["Title"] = "Klinik Detayı";
+}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">@Model.Ad</h4>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
+    </div>
+    <div class="card-body">
+        <p><strong>Adres:</strong> @Model.Adres</p>
+        <p><strong>Telefon:</strong> @Model.Telefon</p>
+        <p class="mb-0"><strong>Çalışma Saatleri:</strong> @Model.AcilisSaati.ToString(@"hh\:mm") - @Model.KapanisSaati.ToString(@"hh\:mm")</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-bold">Sunulan Hizmetler</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var h in Model.Hizmetler)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@h.Ad (@h.SureDakika dk)</span>
+                        <strong>@h.Ucret.ToString("N2") TL</strong>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-bold">Görevli Veteriner Hekimler</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var v in Model.Veterinerler)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">@v.AdSoyad</div>
+                            <small class="text-muted">@v.UzmanlikAlani</small>
+                        </div>
+                        <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">İncele</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

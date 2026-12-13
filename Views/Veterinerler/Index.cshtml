@@ -1,0 +1,42 @@
+@model IEnumerable<VeterinerKlinik.Models.Veteriner>
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Veteriner Hekimler</h3>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner</a>
+    }
+</div>
+
+<div class="row g-3">
+    @foreach (var vet in Model)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">@vet.AdSoyad</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">@vet.UzmanlikAlani</h6>
+                    <p class="small mb-2"><strong>Klinik:</strong> @vet.Klinik?.Ad</p>
+                    <p class="small mb-2"><strong>Telefon:</strong> @vet.Telefon</p>
+                    <div class="mb-2">
+                        @foreach (var vh in vet.VeterinerHizmetler)
+                        {
+                            <span class="badge bg-light text-dark border me-1">@vh.Hizmet?.Ad</span>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer bg-white d-flex gap-2">
+                    <a asp-action="Details" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-primary">Müsaitlik & Detay</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
