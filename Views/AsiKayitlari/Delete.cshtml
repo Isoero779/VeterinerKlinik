@@ -1,0 +1,14 @@
+@model VeterinerKlinik.Models.AsiKaydi
+@{ ViewData["Title"] = "Aşı Kaydı Sil"; }
+
+<div class="card border-danger shadow-sm">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0">Aşı Kaydı Silme Onayı</h5></div>
+    <div class="card-body">
+        <p><strong>@Model.EvcilHayvan?.Ad</strong> - <strong>@Model.AsiAdi</strong> kaydını silmek istediğinize emin misiniz?</p>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

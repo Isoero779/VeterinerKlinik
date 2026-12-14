@@ -1,0 +1,72 @@
+@model VeterinerKlinik.Models.EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad + " - Detay";
+}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">@Model.Ad (@Model.Tur)</h4>
+        <div class="d-flex gap-2">
+            <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-success">+ Aşı Ekle</a>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
+        </div>
+    </div>
+    <div class="card-body row">
+        @if (!string.IsNullOrEmpty(Model.FotoYolu))
+        {
+            <div class="col-md-3 mb-2">
+                <img src="@Model.FotoYolu" class="img-fluid rounded" alt="@Model.Ad" />
+            </div>
+        }
+        <div class="col-md-9">
+            <p><strong>Irk:</strong> @Model.Irk</p>
+            <p><strong>Doğum Tarihi:</strong> @Model.DogumTarihi.ToString("dd.MM.yyyy")</p>
+            <p><strong>Kilo:</strong> @Model.Kilo kg</p>
+            <p class="mb-0"><strong>Sahibi:</strong> @Model.Sahip?.AdSoyad (@Model.Sahip?.Email)</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light fw-bold">Aşı Geçmişi</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var a in Model.AsiKayitlari)
+                {
+                    <li class="list-group-item">
+                        <div class="fw-semibold">@a.AsiAdi</div>
+                        <div class="small text-muted">
+                            Yapıldığı: @a.YapildigiTarih.ToString("dd.MM.yyyy")
+                            @if (a.SonrakiDozTarihi.HasValue)
+                            {
+                                <span class="ms-2 badge bg-info text-dark">Sonraki Doz: @a.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")</span>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light fw-bold">Randevu ve Muayene Geçmişi</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var r in Model.Randevular)
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>@r.Hizmet?.Ad</strong>
+                            <span class="badge bg-secondary">@r.Durum</span>
+                        </div>
+                        <div class="small text-muted">@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm") - @r.Veteriner?.AdSoyad</div>
+                        @if (!string.IsNullOrEmpty(r.MuayeneNotu))
+                        {
+                            <div class="small mt-1 text-dark"><strong>Muayene Notu:</strong> @r.MuayeneNotu</div>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

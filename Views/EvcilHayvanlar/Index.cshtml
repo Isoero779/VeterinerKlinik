@@ -1,0 +1,38 @@
+@model IEnumerable<VeterinerKlinik.Models.EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Evcil Hayvanlar</h3>
+    <a asp-action="Create" class="btn btn-primary">+ Evcil Hayvan Ekle</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var h in Model)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                @if (!string.IsNullOrEmpty(h.FotoYolu))
+                {
+                    <img src="@h.FotoYolu" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@h.Ad" />
+                }
+                <div class="card-body">
+                    <h5 class="card-title text-primary">@h.Ad</h5>
+                    <p class="small mb-1"><strong>Tür / Irk:</strong> @h.Tur - @h.Irk</p>
+                    <p class="small mb-1"><strong>Doğum Tarihi:</strong> @h.DogumTarihi.ToString("dd.MM.yyyy")</p>
+                    <p class="small mb-1"><strong>Kilo:</strong> @h.Kilo kg</p>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                    {
+                        <p class="small mb-0 text-muted"><strong>Sahip:</strong> @h.Sahip?.AdSoyad</p>
+                    }
+                </div>
+                <div class="card-footer bg-white d-flex gap-2">
+                    <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Detay & Aşılar</a>
+                    <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
