@@ -1,0 +1,104 @@
+@model VeterinerKlinik.Models.RandevuOlusturViewModel
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+}
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white"><h5 class="mb-0">Randevu Oluştur</h5></div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EvcilHayvanId" class="form-label"></label>
+                        <select asp-for="EvcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select"></select>
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HizmetId" class="form-label"></label>
+                        <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select" id="secHizmet"></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Tarih" class="form-label"></label>
+                        <input asp-for="Tarih" type="date" class="form-control" id="secTarih" />
+                        <span asp-validation-for="Tarih" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="VeterinerId" class="form-label"></label>
+                        <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select" id="secVeteriner"></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Saat" class="form-label"></label>
+                        <input asp-for="Saat" class="form-control" id="secSaat" placeholder="10:00" />
+                        <span asp-validation-for="Saat" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Randevu Talebi Gönder</button>
+                    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-bold d-flex justify-content-between align-items-center">
+                <span>Uygun Hekimler ve Saatler (API)</span>
+                <button type="button" id="btnSaatGetir" class="btn btn-sm btn-outline-primary">Saatleri Kontrol Et</button>
+            </div>
+            <div class="card-body" id="uygunSaatPanel">
+                <p class="text-muted small">Hizmet ve tarih seçtikten sonra uygun saatleri görmek için tıklayın; bir saate tıkladığınızda form otomatik dolacaktır.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function saatleriYukle() {
+            var hizmetId = $("#secHizmet").val();
+            var tarih = $("#secTarih").val();
+            if (!hizmetId || !tarih) return;
+
+            $("#uygunSaatPanel").html('<div class="text-muted">Yükleniyor...</div>');
+            $.getJSON("/api/uygun-saatler", { hizmetId: hizmetId, tarih: tarih }, function (data) {
+                if (!data || data.length === 0) {
+                    $("#uygunSaatPanel").html('<div class="alert alert-warning mb-0">Bu tarih ve hizmet için uygun hekim/saat bulunamadı.</div>');
+                    return;
+                }
+                var html = "";
+                data.forEach(function (v) {
+                    html += '<div class="mb-3 border-bottom pb-2">';
+                    html += '<div class="fw-bold text-primary">' + v.veterinerAdi + '</div>';
+                    html += '<div class="small text-muted mb-2">' + v.klinikAdi + ' - ' + v.uzmanlikAlani + '</div>';
+                    html += '<div class="d-flex flex-wrap gap-1">';
+                    v.uygunSaatler.forEach(function (s) {
+                        html += '<button type="button" class="btn btn-sm btn-outline-success slot-btn" data-vet="' + v.veterinerId + '" data-saat="' + s + '">' + s + '</button>';
+                    });
+                    html += '</div></div>';
+                });
+                $("#uygunSaatPanel").html(html);
+            });
+        }
+
+        $(function () {
+            $("#btnSaatGetir, #secHizmet, #secTarih").on("click change", function () {
+                saatleriYukle();
+            });
+            $(document).on("click", ".slot-btn", function () {
+                $("#secVeteriner").val($(this).data("vet"));
+                $("#secSaat").val($(this).data("saat"));
+                $(".slot-btn").removeClass("btn-success text-white").addClass("btn-outline-success");
+                $(this).removeClass("btn-outline-success").addClass("btn-success text-white");
+            });
+            saatleriYukle();
+        });
+    </script>
+}

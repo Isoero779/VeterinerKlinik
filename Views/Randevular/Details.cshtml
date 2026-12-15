@@ -1,0 +1,54 @@
+@model VeterinerKlinik.Models.Randevu
+@using VeterinerKlinik.Models
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Randevu #@Model.Id</h4>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Evcil Hayvan</dt>
+            <dd class="col-sm-9">@Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Tur) - Sahip: @Model.EvcilHayvan?.Sahip?.AdSoyad</dd>
+
+            <dt class="col-sm-3">Hizmet</dt>
+            <dd class="col-sm-9">@Model.Hizmet?.Ad (@Model.SureDakika dakika - @Model.Ucret.ToString("N2") TL)</dd>
+
+            <dt class="col-sm-3">Veteriner Hekim</dt>
+            <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
+
+            <dt class="col-sm-3">Tarih ve Saat</dt>
+            <dd class="col-sm-9">@Model.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Durum</dt>
+            <dd class="col-sm-9"><span class="badge bg-primary">@Model.Durum</span></dd>
+
+            <dt class="col-sm-3">Muayene Notu</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.MuayeneNotu) ? "-" : Model.MuayeneNotu)</dd>
+        </dl>
+    </div>
+</div>
+
+@if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+{
+    <div class="card shadow-sm">
+        <div class="card-header bg-light fw-bold">Hekim / Admin İşlemleri</div>
+        <div class="card-body">
+            <form asp-action="DurumDegistir" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <div class="mb-3">
+                    <label class="form-label">Muayene Notu (Tamamlandı durumunda giriniz)</label>
+                    <textarea name="muayeneNotu" class="form-control" rows="3">@Model.MuayeneNotu</textarea>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" name="yeniDurum" value="@RandevuDurumu.Onaylandi" class="btn btn-primary">Onayla</button>
+                    <button type="submit" name="yeniDurum" value="@RandevuDurumu.Tamamlandi" class="btn btn-success">Tamamlandı & Notu Kaydet</button>
+                    <button type="submit" name="yeniDurum" value="@RandevuDurumu.Reddedildi" class="btn btn-danger">Reddet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
