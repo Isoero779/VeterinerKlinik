@@ -1,0 +1,101 @@
+@{
+    ViewData["Title"] = "Raporlar ve REST API";
+}
+
+<h3 class="mb-3">Raporlar ve REST API Sorgulama Ekranı</h3>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span>Veteriner Hekimler (<code>GET /api/veterinerler</code>)</span>
+                <button id="btnVet" class="btn btn-sm btn-outline-primary">Getir</button>
+            </div>
+            <div class="card-body">
+                <div id="vetSonuc" class="small"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">
+                <span>Aşı Takvimi Ara (<code>GET /api/asilar</code>)</span>
+            </div>
+            <div class="card-body">
+                <div class="input-group mb-2">
+                    <input type="text" id="asiHayvanAdi" class="form-control" placeholder="Hayvan adı (ör: Pamuk)" value="Pamuk" />
+                    <button id="btnAsi" class="btn btn-primary">Sorgula</button>
+                </div>
+                <div id="asiSonuc" class="small"></div>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+    {
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span>Hizmet Türüne Göre Randevu & Ciro Raporu (<code>GET /api/rapor/hizmet-ciro</code>)</span>
+                    <button id="btnCiro" class="btn btn-sm btn-success">Raporu Yükle</button>
+                </div>
+                <div class="card-body">
+                    <div id="ciroSonuc"></div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            function yukleVeterinerler() {
+                $.getJSON("/api/veterinerler", function (data) {
+                    var html = '<table class="table table-sm mb-0"><thead><tr><th>Hekim</th><th>Uzmanlık</th><th>Hizmetler</th></tr></thead><tbody>';
+                    data.forEach(function (v) {
+                        html += '<tr><td>' + v.adSoyad + '</td><td>' + v.uzmanlikAlani + '</td><td>' + v.hizmetler.join(", ") + '</td></tr>';
+                    });
+                    html += '</tbody></table>';
+                    $("#vetSonuc").html(html);
+                });
+            }
+
+            function yukleAsilar() {
+                var ad = $("#asiHayvanAdi").val();
+                $.getJSON("/api/asilar", { hayvanAdi: ad }, function (data) {
+                    if (!data.length) {
+                        $("#asiSonuc").html('<span class="text-muted">Kayıt bulunamadı.</span>');
+                        return;
+                    }
+                    var html = '<table class="table table-sm mb-0"><thead><tr><th>Hayvan</th><th>Aşı</th><th>Sonraki Doz</th><th>Durum</th></tr></thead><tbody>';
+                    data.forEach(function (a) {
+                        html += '<tr><td>' + a.hayvanAdi + '</td><td>' + a.asiAdi + '</td><td>' + (a.sonrakiDozTarihi || "-") + '</td><td>' + a.durum + '</td></tr>';
+                    });
+                    html += '</tbody></table>';
+                    $("#asiSonuc").html(html);
+                });
+            }
+
+            function yukleCiro() {
+                $.getJSON("/api/rapor/hizmet-ciro", function (data) {
+                    var html = '<table class="table table-sm mb-0"><thead><tr><th>Hizmet</th><th>Randevu Sayısı</th><th>Toplam Ciro</th></tr></thead><tbody>';
+                    data.forEach(function (r) {
+                        html += '<tr><td>' + r.hizmetAdi + '</td><td>' + r.randevuSayisi + '</td><td>' + r.toplamCiro.toFixed(2) + ' TL</td></tr>';
+                    });
+                    html += '</tbody></table>';
+                    $("#ciroSonuc").html(html);
+                });
+            }
+
+            $("#btnVet").click(yukleVeterinerler);
+            $("#btnAsi").click(yukleAsilar);
+            $("#btnCiro").click(yukleCiro);
+
+            yukleVeterinerler();
+            yukleAsilar();
+            if ($("#btnCiro").length) yukleCiro();
+        });
+    </script>
+}
