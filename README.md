@@ -57,6 +57,12 @@ erDiagram
 ### Veteriner Hekimler
 ![Veteriner Hekimler](docs/screenshots/veterinerler.png)
 
+### Randevu Oluşturma (Çakışma Kontrollü)
+![Randevu Oluşturma](docs/screenshots/randevu.png)
+
+### Raporlar ve REST API Ekranı
+![Raporlar ve REST API](docs/screenshots/raporlar.png)
+
 ---
 
 ## 4. REST API Uçları
@@ -97,7 +103,9 @@ REST API tarafında tüm iş kurallarını `IVeterinerServis` üzerinden çalı�
 
 ### MCP İstemcisi Test Örneği
 
-`POST /mcp` isteğinde `X-Api-Key` başlığı (`uye-zeynep-token-201`) ile `asi_takvimi` aracını çağırdığımda yalnızca ilgili kullanıcının **Pamuk** isimli kedisinin aşı kayıtlarını döndürdü:
+`POST /mcp` ucuna `X-Api-Key` başlığı (`uye-zeynep-token-201`) ile bağlanarak `tools/list` ve `asi_takvimi` aracını çağırdığımda yalnızca ilgili kullanıcının **Pamuk** isimli kedisinin aşı kayıtlarını döndürdü:
+
+![MCP İstemci Testi](docs/screenshots/mcp_test.png)
 
 ```json
 {
